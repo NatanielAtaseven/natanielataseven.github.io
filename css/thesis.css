@@ -83,7 +83,6 @@ body.project-thesis {
   .paper-kicker { font-size: .6rem; line-height: 1.8; }
   .paper-title h1 { font-size: 1.95rem; overflow-wrap: anywhere; }
   .paper-title { padding-top: 36px; }
-  .paper-affiliation br { display: none; }
   .project-thesis .case-body { border: 0; padding: 32px 22px 48px; margin-bottom: 0; }
   .paper-abstract h2 span { display: block; margin: 8px 0 0; }
   .who-grid { grid-template-columns: 1fr; gap: 18px; }

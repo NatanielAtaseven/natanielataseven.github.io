@@ -678,6 +678,7 @@ body[data-project="vpp"]       { background: #0d0d14; --glow-a: rgba(139, 92, 24
 body[data-project="converter"] { background: #0b1210; --glow-a: rgba(70, 201, 122, .11); --glow-b: rgba(30, 110, 70, .09); }
 body[data-project="thesis"]    { background: #191006; --glow-a: rgba(224, 118, 60, .13); --glow-b: rgba(150, 85, 45, .09); }
 body[data-project="rosetta"]   { background: #0f1c1f; --glow-a: rgba(80, 160, 175, .13); --glow-b: rgba(36, 91, 112, .12); }
+body[data-project="turncoat"]  { background: #0f1015; --glow-a: rgba(226, 92, 66, .12); --glow-b: rgba(70, 105, 220, .10); }
 body[data-project="stanek"]    { background: #0e0d0b; --glow-a: rgba(217, 179, 106, .10); --glow-b: rgba(120, 100, 60, .08); }
 body[data-project="peterbaho"] { background: #0c0b0a; --glow-a: rgba(244, 244, 241, .08); --glow-b: rgba(214, 160, 96, .08); }
 body[data-project="lexseven"]  { background: #111318; --glow-a: rgba(162, 185, 181, .09); --glow-b: rgba(60, 90, 170, .11); }
@@ -785,6 +786,40 @@ body[data-project="next"]      { background: #0a1424; --glow-a: rgba(120, 160, 2
   background-size: 22px 22px;
 }
 
+/* Turncoat: en inspelad attackkampanj ur demon skrivs ut rad för rad, som i
+   Turncoats logg. Verdikten har demons färger: grönt SAFE, rött CRITICAL. */
+.attacklog {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(94vw, 1040px);
+  transform: translate(-50%, -44%);
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: .875rem;
+  line-height: 2.6;
+  color: rgba(205, 210, 225, .14);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+}
+.attacklog > span { display: block; white-space: pre; opacity: 0; animation: attackLine 16s var(--ease-std) infinite; }
+.attacklog > span:nth-child(2) { animation-delay: .9s; }
+.attacklog > span:nth-child(3) { animation-delay: 1.8s; }
+.attacklog > span:nth-child(4) { animation-delay: 2.7s; }
+.attacklog > span:nth-child(5) { animation-delay: 3.6s; }
+.attacklog > span:nth-child(6) { animation-delay: 4.5s; }
+.attacklog b { font-weight: 500; }
+.attacklog .is-safe { color: rgba(110, 200, 150, .38); }
+.attacklog .is-critical { color: rgba(240, 110, 85, .6); }
+@keyframes attackLine {
+  0%   { opacity: 0; transform: translateY(6px); }
+  4%   { opacity: 1; transform: none; }
+  80%  { opacity: 1; transform: none; }
+  90%  { opacity: 0; }
+  100% { opacity: 0; }
+}
+.orb__hex--turncoat { color: rgba(240, 130, 105, .2); }
+
 /* DIO Södermalm: loggan (D, I, O) ritas fram som linjeteckning i varumärkets
    cream på den platta mörkgröna botten, utan sken, som på diosodermalm.se */
 .diomark {
@@ -828,6 +863,7 @@ body[data-project="next"]      { background: #0a1424; --glow-a: rgba(120, 160, 2
 @media (prefers-reduced-motion: reduce) {
   .hexcol__bytes { animation: none; }
   .diomark > * { animation: none; stroke-dashoffset: 0; }
+  .attacklog > span { animation: none; opacity: 1; }
   .blueprint__box { animation: none; opacity: 1; }
 }
 
@@ -1599,6 +1635,8 @@ body[data-project="next"]      { background: #0a1424; --glow-a: rgba(120, 160, 2
 @media (max-width: 480px) {
   .card--featured { padding: 26px; }
   .diomark { stroke-width: 2.2; }
+  .attacklog { font-size: .6875rem; }
+  .attacklog__tool, .attacklog__meta { display: none !important; }
   .orbit__stage { height: 240px; --orb-size: clamp(120px, 36vw, 150px); }
   .orb--left .orb__label, .orb--right .orb__label { max-width: 106px; }
   /* Långa namn i mittklotet bryts snyggt och stannar inne i sfären */

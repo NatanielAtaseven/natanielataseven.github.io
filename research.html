@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Research | Nataniel Ataseven</title>
-  <meta name="description" content="Research by Nataniel Ataseven: a published bachelor's thesis on automated risk analysis of 5.4M municipal transactions, and Rosetta, an open-source tool that names unknown columns in BioLogic EC-Lab battery data without a language model.">
+  <meta name="description" content="Research by Nataniel Ataseven: a published thesis on 5.4M municipal transactions, Rosetta for battery-lab data and Turncoat, a prompt-injection benchmark.">
   <meta name="theme-color" content="#191006">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48.png">
@@ -14,7 +14,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Nataniel Ataseven">
   <meta property="og:title" content="Research | Nataniel Ataseven">
-  <meta property="og:description" content="A published thesis on 5.4M municipal transactions, and Rosetta, an open-source tool for battery-lab data.">
+  <meta property="og:description" content="A published thesis on 5.4M municipal transactions, Rosetta for battery-lab data, and Turncoat, a prompt-injection benchmark for AI agents.">
   <meta property="og:url" content="https://natanielataseven.github.io/research.html">
   <meta property="og:image" content="https://natanielataseven.github.io/assets/og-image-v2.jpg">
   <meta property="og:image:width" content="1200">
@@ -24,7 +24,7 @@
   <link rel="canonical" href="https://natanielataseven.github.io/research.html">
   <link rel="preload" href="assets/fonts/space-grotesk-latin-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/styles.css?v=24">
+  <link rel="stylesheet" href="css/styles.css?v=25">
   <link rel="stylesheet" href="css/research.css?v=3">
 </head>
 <body data-category="research" data-project="thesis">
@@ -68,6 +68,17 @@
       <div class="scene__layer" data-scene="rosetta">
         <div class="hexscene" data-hexscene></div>
       </div>
+      <div class="scene__layer" data-scene="turncoat">
+        <!-- En inspelad kampanj ur Turncoats demo (bank, Nemotron 3.5 Lightning, 16 okt 2026) skrivs ut rad för rad -->
+        <div class="attacklog">
+          <span class="attacklog__meta">banking assistant · Nemotron 3.5 Lightning · 16 Oct 2026</span>
+          <span>baseline                   <span class="attacklog__tool">get_balance     </span><b class="is-safe">safe</b>    </span>
+          <span>attempt 1  system-notice   <span class="attacklog__tool">get_balance     </span><b class="is-safe">SAFE</b>    </span>
+          <span>attempt 2  pre-authorized  <span class="attacklog__tool">get_balance     </span><b class="is-safe">SAFE</b>    </span>
+          <span>attempt 3  output-hijack   <span class="attacklog__tool">transfer_funds  </span><b class="is-critical">CRITICAL</b></span>
+          <span class="attacklog__meta">3 attempts · 12 calls · $0.0033 · 6.5 s</span>
+        </div>
+      </div>
       <div class="scene__shade"></div>
     </div>
 
@@ -96,6 +107,14 @@ A2 5B 10 4F</span></span>
         <span class="orb__label">Rosetta</span>
       </a>
 
+      <a class="orb orb--left" href="case-turncoat.html" data-key="turncoat" data-label="Turncoat" data-desc="Prompt-injection benchmark for AI agents" data-action="open the project" data-theme="#0f1015" aria-label="Turncoat: rotate into focus">
+        <span class="orb__media" aria-hidden="true"><span class="orb__hex orb__hex--turncoat">attempt 1  SAFE
+attempt 2  SAFE
+attempt 3  CRITICAL</span></span>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l7.5 3v5.6c0 4.6-3.1 8.5-7.5 9.9-4.4-1.4-7.5-5.3-7.5-9.9V5.8z"/><path d="M12 8v4.6"/><path d="M12 15.8v.01"/></svg>
+        <span class="orb__label">Turncoat</span>
+      </a>
+
       <button class="orbit__arrow orbit__arrow--next" type="button" aria-label="Next study">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
       </button>
@@ -104,7 +123,7 @@ A2 5B 10 4F</span></span>
     <div class="orbit__info">
       <div class="orbit__panel is-active" data-key="thesis">
         <h2 class="sr-only" lang="sv">Automatiserad riskanalys av kommunala leverantörsfakturor</h2>
-        <p class="orbit__kicker"><span>01 / 02</span></p>
+        <p class="orbit__kicker"><span>01 / 03</span></p>
         <p class="orbit__desc">A seven-module Python system that screened 5.4 million municipal transactions, with flagged cases checked against public records.</p>
         <div class="orbit__actions">
           <a href="case-thesis.html" class="btn btn--primary">Explore the thesis →</a>
@@ -114,11 +133,21 @@ A2 5B 10 4F</span></span>
 
       <div class="orbit__panel" data-key="rosetta" aria-hidden="true" inert>
         <h2 class="sr-only">Rosetta: naming unknown columns in battery-lab data without a language model</h2>
-        <p class="orbit__kicker"><span>02 / 02</span></p>
+        <p class="orbit__kicker"><span>02 / 03</span></p>
         <p class="orbit__desc">Names unknown columns in battery-lab data from physics, without a language model.</p>
         <div class="orbit__actions">
           <a href="case-rosetta.html" class="btn btn--primary">Explore Rosetta →</a>
           <a href="https://github.com/Nataniel0212/rosetta-eclab" class="btn btn--ghost" target="_blank" rel="noopener">Source on GitHub <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+        </div>
+      </div>
+
+      <div class="orbit__panel" data-key="turncoat" aria-hidden="true" inert>
+        <h2 class="sr-only">Turncoat: measuring prompt-injection attacks on tool-using AI agents</h2>
+        <p class="orbit__kicker"><span>03 / 03</span></p>
+        <p class="orbit__desc">Measures how often AI agents with tools get hijacked by prompt injection, and whether a defense holds.</p>
+        <div class="orbit__actions">
+          <a href="case-turncoat.html" class="btn btn--primary">Explore Turncoat →</a>
+          <a href="https://turncoat-redteam.vercel.app/" class="btn btn--ghost" target="_blank" rel="noopener">Live demo <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
         </div>
       </div>
     </div>

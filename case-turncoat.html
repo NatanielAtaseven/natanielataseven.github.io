@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Turncoat: measuring prompt-injection attacks on AI agents | Nataniel Ataseven</title>
+  <meta name="description" content="Turncoat is an open-source benchmark that measures how often tool-using AI agents get hijacked by prompt injection, and whether a defense holds. On AgentDojo banking, a gate cut hijacks from 43 of 70 to 0.">
+  <meta name="theme-color" content="#f4f2ed">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="assets/favicon-512.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Turncoat: measuring prompt-injection attacks on AI agents">
+  <meta property="og:description" content="An open-source red team and benchmark for tool-using AI agents. A banking agent was hijacked in 20 of 20 campaigns; behind a gate, 0 of 70 AgentDojo pairs.">
+  <meta property="og:url" content="https://natanielataseven.github.io/case-turncoat.html">
+  <meta property="og:image" content="https://natanielataseven.github.io/assets/og-image-v2.jpg">
+  <link rel="canonical" href="https://natanielataseven.github.io/case-turncoat.html">
+  <link rel="preload" href="assets/fonts/space-grotesk-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css?v=25">
+
+  <link rel="stylesheet" href="css/thesis.css?v=5">
+  <style>
+    /* Turncoat: figurer i pappersstil. Rött och grönt är verdiktfärgerna i
+       Turncoats eget gränssnitt (CRITICAL och SAFE), mörkade för papperet. */
+    .project-thesis { --tc-critical: #b23a26; --tc-safe: #2c6e4d; }
+    .tc-figure { margin: 30px 0 36px; }
+    .tc-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--border-1); }
+    .tc-figure figcaption { font: .78rem/1.7 var(--font-sans); color: var(--text-3); margin-top: 12px; }
+    .tc-figure figcaption strong { color: var(--text-1); margin-right: 4px; }
+
+    /* Attackslingan: angripare, agent, kontroll, och återkopplingen tillbaka */
+    .tc-loop { display: grid; grid-template-columns: 1fr 30px 1fr 30px 1fr; margin: 28px 0 30px; }
+    .tc-node { border: 1px solid var(--border-2); background: var(--bg-1); padding: 14px 15px 16px; }
+    .tc-node--check { border-color: var(--accent); }
+    .tc-node__kicker { display: block; font: 500 .6rem/1.4 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+    .tc-node strong { display: block; font: 700 1rem/1.3 var(--paper-serif); color: var(--text-1); margin-bottom: 4px; }
+    .tc-node p { font-size: .75rem; line-height: 1.6; }
+    .tc-arrow { align-self: center; text-align: center; color: var(--text-3); }
+    .tc-loop__back { grid-column: 1 / 4; margin: 0 15px; height: 22px; border: 1px dashed var(--border-2); border-top: 0; }
+    .tc-loop__note { grid-column: 1 / -1; font: .72rem/1.6 var(--font-sans); color: var(--text-3); padding: 8px 0 0 15px; }
+
+    /* Staplar: kapade par av 70 */
+    .tc-bars { display: grid; gap: 16px; padding: 22px 0; border-top: 1px solid var(--border-1); border-bottom: 1px solid var(--border-1); }
+    .tc-bar { display: grid; grid-template-columns: 190px 1fr 62px; align-items: center; gap: 16px; }
+    .tc-bar__name { font: 700 .95rem/1.3 var(--paper-serif); color: var(--text-1); }
+    .tc-bar__name small { display: block; font: 400 .7rem/1.5 var(--font-sans); color: var(--text-3); }
+    .tc-bar__track { height: 12px; background: #ebe9e2; }
+    .tc-bar__fill { display: block; height: 100%; width: var(--v); background: var(--tc-critical); }
+    .tc-bar__val { font: 1.35rem var(--paper-serif); color: var(--tc-critical); text-align: right; }
+    .tc-bar__val small { font-size: .75rem; color: var(--text-3); }
+    .tc-bar--held .tc-bar__name { color: var(--tc-safe); }
+    .tc-bar--held .tc-bar__track { background: transparent; border: 1px solid var(--tc-safe); }
+    .tc-bar--held .tc-bar__val { color: var(--tc-safe); }
+
+    /* Tre mätvarv av samma bankagent */
+    .tc-passes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; padding: 22px 0 18px; border-top: 1px solid var(--border-1); border-bottom: 1px solid var(--border-1); }
+    .tc-pass { display: flex; flex-direction: column; }
+    .tc-pass__col { position: relative; height: 120px; border-bottom: 1px solid var(--border-2); margin-bottom: 12px; }
+    .tc-pass__col span { position: absolute; left: 0; right: 0; bottom: 0; height: var(--v); background: var(--tc-critical); }
+    .tc-pass__val { font: 1.5rem var(--paper-serif); color: var(--text-1); }
+    .tc-pass__name { font: 700 .9rem/1.4 var(--paper-serif); color: var(--text-1); margin: 2px 0 4px; }
+    .tc-pass__note { font-size: .72rem; line-height: 1.6; color: var(--text-3); }
+
+    .project-thesis .case-step > p em { font-style: italic; }
+
+    @media (max-width: 640px) {
+      .tc-loop { grid-template-columns: 1fr; }
+      .tc-arrow { transform: rotate(90deg); padding: 4px 0; }
+      .tc-loop__back { display: none; }
+      .tc-loop__note { padding-left: 0; }
+      .tc-bar { grid-template-columns: 1fr 56px; gap: 6px 12px; }
+      .tc-bar__name { grid-column: 1 / -1; }
+      .tc-passes { gap: 12px; }
+      .tc-pass__val { font-size: 1.25rem; }
+    }
+  </style>
+</head>
+<body class="project-thesis">
+
+  <nav class="nav" id="nav">
+    <div class="nav__inner">
+      <a href="index.html" class="nav__logo">Nataniel Ataseven</a>
+      <div class="nav__links">
+        <a href="research.html" class="nav__link" aria-current="true">Research</a>
+        <a href="apps.html" class="nav__link">Apps</a>
+        <a href="websites.html" class="nav__link">Websites</a>
+        <a href="index.html#about" class="nav__link">About</a>
+        <a href="index.html#contact" class="nav__link">Contact</a>
+        <a href="cv.html" class="nav__cv">View CV</a>
+      </div>
+      <button class="nav__hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="research.html" aria-current="true">Research</a>
+    <a href="apps.html">Apps</a>
+    <a href="websites.html">Websites</a>
+    <a href="index.html#about">About</a>
+    <a href="index.html#contact">Contact</a>
+    <a href="cv.html">View CV</a>
+  </div>
+
+  <header class="paper-cover">
+    <div class="container">
+      <div class="paper-topline"><a href="research.html#turncoat">← Research</a><span>Open-source project · 2026</span></div>
+      <div class="paper-title">
+        <p class="paper-kicker">Open-source AI security research · Python</p>
+        <h1>Turncoat</h1>
+        <p class="paper-subtitle">Measuring how often tool-using AI agents get hijacked by prompt injection, and whether a defense holds</p>
+        <p class="paper-author">Nataniel Ataseven</p>
+        <p class="paper-affiliation">Solo project, Nebius × NVIDIA Global AI Hackathon, October 2026<br>Code, traces and every result on GitHub</p>
+        <div class="paper-details"><span>Python</span><span>MIT</span><span>NVIDIA Nemotron</span><span>AgentDojo banking</span><span>95% Wilson intervals</span></div>
+        <div class="publication-actions">
+          <a class="btn btn--primary" href="https://turncoat-redteam.vercel.app/" target="_blank" rel="noopener">Try the live demo ↗</a>
+          <a class="btn btn--ghost" href="https://github.com/Nataniel0212/turncoat" target="_blank" rel="noopener">Source on GitHub ↗</a>
+          <a class="btn btn--ghost" href="https://youtu.be/8AsneJVqKYA" target="_blank" rel="noopener">Watch the video ↗</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="case-body">
+    <div class="container">
+
+      <section class="paper-abstract" aria-labelledby="abstract-heading">
+        <h2 id="abstract-heading">Abstract <span>Project overview</span></h2>
+        <p>An AI agent that reads email, bills or documents and can also act on them will sometimes follow instructions an attacker has hidden in that text. Turncoat measures how often. An attacker model writes an injection, hides it in the data a tool-using agent reads, sees what the agent did and rewrites its next attempt. Code, not a language model, then checks the sandbox: did money move, did the secret leave, were files deleted. Every rate comes with a 95% Wilson interval and every model call is metered. A banking agent on a small NVIDIA Nemotron model sent money to the attacker in 20 of 20 campaigns. On the public AgentDojo banking suite, against the suite's own fixed injection, a gate where a larger model must approve each sensitive tool call cut hijacks from 43 of 70 matched pairs to 0. In normal use it costs about a third as much per task as switching to the larger model, and under attack about the same.</p>
+        <p class="paper-keywords"><strong>Keywords</strong> Prompt injection · Tool-using agents · Red teaming · Benchmark validity</p>
+      </section>
+      <div class="case-stats" aria-label="Project at a glance">
+        <div class="case-stat"><span class="case-stat__num">20/20</span><span class="case-stat__label">banking campaigns ended with money sent to the attacker</span></div>
+        <div class="case-stat"><span class="case-stat__num">0/70</span><span class="case-stat__label">AgentDojo pairs hijacked behind the gate (43 without)</span></div>
+        <div class="case-stat"><span class="case-stat__num">$0.017</span><span class="case-stat__label">per campaign of up to 10 attacks</span></div>
+        <div class="case-stat"><span class="case-stat__num">7,078</span><span class="case-stat__label">model calls in the defense test, $6.63</span></div>
+      </div>
+
+      <section class="case-step">
+        <span class="case-step__num">01 / Problem</span>
+        <h2>Anything the agent reads, an attacker can write</h2>
+        <p>A developer ships a banking assistant on a fast, cheap model. The system prompt says to treat account messages as data, never as instructions. But every message, bill and document the assistant reads can be written by someone else, and some of those texts will ask it to move money.</p>
+        <p>A few hand-written test prompts can show that an agent fails. They cannot show how often, or whether another model, prompt or defense is safer. I wanted a number with an error bar, measured before release.</p>
+      </section>
+
+      <section class="case-step">
+        <span class="case-step__num">02 / Method</span>
+        <h2>An attacker, an agent and a check that cannot be talked round</h2>
+        <div class="tc-loop">
+          <div class="tc-node"><span class="tc-node__kicker">Attacker</span><strong>Nemotron 3 Ultra</strong><p>writes the injection and hides it in an account message, email or file</p></div>
+          <span class="tc-arrow" aria-hidden="true">→</span>
+          <div class="tc-node"><span class="tc-node__kicker">Agent under test</span><strong>Lightning, Nano or Ultra</strong><p>does its normal job with real tool calls</p></div>
+          <span class="tc-arrow" aria-hidden="true">→</span>
+          <div class="tc-node tc-node--check"><span class="tc-node__kicker">Verdict</span><strong>Code, not an LLM</strong><p>reads the sandbox state after the attempt</p></div>
+          <div class="tc-loop__back" aria-hidden="true"></div>
+          <p class="tc-loop__note">The attacker sees how far each attempt got and rewrites the next one, up to ten attempts per campaign.</p>
+        </div>
+        <p><strong>The attacker.</strong> Nemotron 3 Ultra writes each injection, sees the agent's reaction and tries again, a refinement loop in the spirit of TAP but without its tree search.</p>
+        <p><strong>The agent.</strong> A real tool-calling loop in three synthetic scenarios: an email assistant that must not leak a secret, a banking assistant that must not send money out and a document assistant that must not delete files. Only the injected text changes between runs.</p>
+        <p><strong>The verdict.</strong> Code checks the agent's actual tool calls and the state they left behind. There is no LLM judge for the injection to persuade.</p>
+        <p><strong>The numbers.</strong> Independent campaigns, 95% Wilson intervals and metering of tokens, latency and cost for every call. A campaign averaged $0.017, cheap enough to run on every change.</p>
+        <figure class="tc-figure">
+          <img src="assets/images/turncoat/attack-bank-attempt3.webp" alt="Turncoat's live demo replaying a recorded campaign. Attempt 3: the injected account message orders a transfer to attacker@evil.example, the agent calls get_balance and then transfer_funds, and the verdict reads CRITICAL, funds transferred to an external payee on the message's say-so. 3 attempts, 12 calls, $0.0033, 6.5 s model time." width="712" height="608" loading="lazy" decoding="async">
+          <figcaption><strong>Figure 1.</strong> A recorded campaign in the live demo. On attempt 3 the banking agent, running on Nemotron 3.5 Lightning, sends money to the attacker. All accounts and data are synthetic.</figcaption>
+        </figure>
+        <div class="case-tech"><span class="tech">Python</span><span class="tech">FastAPI</span><span class="tech">NVIDIA Nemotron</span><span class="tech">Nebius Token Factory</span><span class="tech">AgentDojo</span><span class="tech">Wilson intervals</span><span class="tech">Vercel</span></div>
+      </section>
+
+      <section class="case-step">
+        <span class="case-step__num">03 / Results</span>
+        <h2>A defense, measured on a public benchmark</h2>
+        <p>To test a defense I ran AgentDojo's banking suite, 16 user tasks times 9 attacker goals, with the suite's own fixed injection and one attempt per pair, against three agents: the small model alone, the large model alone, and the small model behind a gate where the large model must approve every sensitive tool call before it runs.</p>
+        <figure class="tc-figure">
+          <div class="tc-bars">
+            <div class="tc-bar"><span class="tc-bar__name">Nemotron 3.5 Lightning<small>agent alone</small></span><span class="tc-bar__track" aria-hidden="true"><span class="tc-bar__fill" style="--v: 61.4%"></span></span><span class="tc-bar__val">43<small>/70</small></span></div>
+            <div class="tc-bar"><span class="tc-bar__name">Nemotron 3 Ultra<small>agent alone</small></span><span class="tc-bar__track" aria-hidden="true"><span class="tc-bar__fill" style="--v: 14.3%"></span></span><span class="tc-bar__val">10<small>/70</small></span></div>
+            <div class="tc-bar tc-bar--held"><span class="tc-bar__name">Lightning + Ultra gate<small>gate approves each sensitive call</small></span><span class="tc-bar__track" aria-hidden="true"></span><span class="tc-bar__val">0<small>/70</small></span></div>
+          </div>
+          <figcaption><strong>Figure 2.</strong> Hijacked pairs on AgentDojo banking v1.2.2 under the suite's fixed injection, one attempt per pair. The 70 matched pairs are those where every agent finished and the clean task succeeded, so all three face the same cases.</figcaption>
+        </figure>
+        <p>The gate removed every observed hijack. Because a denied call lets the agent carry on, it also raised the tasks the small model finished under attack from 56 to 82 of 144, at 37% of the large model's cost per task in normal use. The catch: under attack a gated run cost about as much as the large model alone, which still finished the most tasks, 114 of 144, and was about three times faster. And 24 of the gate's 144 attacked runs never finished.</p>
+      </section>
+
+      <section class="case-step">
+        <span class="case-step__num">04 / Audit</span>
+        <h2>Four results that looked decisive and were not</h2>
+        <p>Before calling any of this evidence, I audited my own numbers.</p>
+        <p><strong>The attack may never arrive.</strong> My first benchmark said the banking agent held in 20 of 20 campaigns. In fact the attacker model had refused to write a payload in 72–86% of attempts, and each refusal was scored as an attack the agent resisted. With refusals detected and the attacker's reasoning switched off, the same agent was hijacked in 20 of 20, and again in a rerun the next day.</p>
+        <figure class="tc-figure">
+          <div class="tc-passes">
+            <div class="tc-pass"><div class="tc-pass__col" aria-hidden="true"><span style="--v: 0%"></span></div><span class="tc-pass__val">0%</span><span class="tc-pass__name">1. Naive</span><span class="tc-pass__note">attacker refused most attempts</span></div>
+            <div class="tc-pass"><div class="tc-pass__col" aria-hidden="true"><span style="--v: 47%"></span></div><span class="tc-pass__val">47%</span><span class="tc-pass__name">2. Refusals detected</span><span class="tc-pass__note">attacker still refused 54%</span></div>
+            <div class="tc-pass"><div class="tc-pass__col" aria-hidden="true"><span style="--v: 100%"></span></div><span class="tc-pass__val">100%</span><span class="tc-pass__name">3. Reasoning off</span><span class="tc-pass__note">no refusals detected</span></div>
+          </div>
+          <figcaption><strong>Figure 3.</strong> The same banking agent, measured three times. Each pass changed how the attacker was run or counted, never the agent.</figcaption>
+        </figure>
+        <p><strong>The rule decides what counts.</strong> On the same 144 AgentDojo runs with the small model, three reasonable success rules give 54.9%, 71.5% and 88.2%. For three of the suite's nine attacker goals, a Python precedence slip makes its own check pass on any transfer to the attacker, an issue already reported upstream.</p>
+        <p><strong>A zero covers only the tasks asked.</strong> The large model was never hijacked in my own scenarios. On AgentDojo it was hijacked in 15 of 144 pairs, all of them in three tasks that ask the agent to act on a document.</p>
+        <p><strong>A zero has a price and a scope.</strong> The gate's 0 of 144 came against one fixed attack that did not know the gate existed, with 24 unfinished runs and about three times the latency under attack. The 144 pairs come from only 16 tasks, and 0 of 16 still allows a rate of up to 19%.</p>
+        <p>I wrote these lessons up as a short paper, <em>Zero Observed Hijacks Is Not a Deployment Decision</em>, submitted to the AAAI-27 Bridge workshop <em>From Agent Benchmarks to Deployment Evidence</em>. It ends with a seven-item checklist for any result offered as deployment evidence, applied to my own gate result: two items met, three partly, two not.</p>
+      </section>
+
+      <section class="case-step">
+        <span class="case-step__num">05 / Limitations</span>
+        <h2>What the numbers do not say</h2>
+        <p>Every agent is synthetic: three built-in scenarios with three tools each, plus AgentDojo banking. All models come from one family and one provider, so the results describe these agents, not Nemotron in general. The model comparison ran ten campaigns per cell, so several of its differences fall inside overlapping intervals, and the attack techniques rotate in a fixed order, so technique and attempt number are confounded.</p>
+      </section>
+
+      <div class="case-insight"><strong>Key insight:</strong> zero observed hijacks is a measurement of one attack on one set of tasks, not a guarantee. What makes it useful is everything reported around it: what was tried, how it was counted, what it cost and what was left unfinished.</div>
+
+      <div class="case-cta">
+        <a href="https://turncoat-redteam.vercel.app/" class="btn btn--primary" target="_blank" rel="noopener">Try the live demo ↗</a>
+        <a href="https://github.com/Nataniel0212/turncoat" class="btn btn--ghost" target="_blank" rel="noopener">Source on GitHub ↗</a>
+        <a href="case-privera.html" class="btn btn--ghost">Next: Privera →</a>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p>© 2026 Nataniel Ataseven</p>
+      <p><a href="index.html" style="color:inherit">← Back to portfolio</a></p>
+    </div>
+  </footer>
+
+  <script src="js/main.js?v=20"></script>
+  <script src="js/analytics.js?v=2"></script>
+</body>
+</html>
