@@ -680,7 +680,8 @@ body[data-project="thesis"]    { background: #191006; --glow-a: rgba(224, 118, 6
 body[data-project="rosetta"]   { background: #0f1c1f; --glow-a: rgba(80, 160, 175, .13); --glow-b: rgba(36, 91, 112, .12); }
 body[data-project="stanek"]    { background: #0e0d0b; --glow-a: rgba(217, 179, 106, .10); --glow-b: rgba(120, 100, 60, .08); }
 body[data-project="peterbaho"] { background: #0c0b0a; --glow-a: rgba(244, 244, 241, .08); --glow-b: rgba(214, 160, 96, .08); }
-body[data-project="art"]       { background: #110e0b; --glow-a: rgba(200, 150, 100, .10); --glow-b: rgba(110, 80, 50, .08); }
+body[data-project="lexseven"]  { background: #111318; --glow-a: rgba(162, 185, 181, .09); --glow-b: rgba(60, 90, 170, .11); }
+body[data-project="dio"]       { background: #000e02; --glow-a: rgba(239, 237, 227, .05); --glow-b: rgba(30, 90, 45, .10); }
 body[data-project="next"]      { background: #0a1424; --glow-a: rgba(120, 160, 255, .12); --glow-b: rgba(60, 90, 180, .09); }
 
 /* Scener som inte syns ska inte animera i onödan */
@@ -784,8 +785,49 @@ body[data-project="next"]      { background: #0a1424; --glow-a: rgba(120, 160, 2
   background-size: 22px 22px;
 }
 
+/* DIO Södermalm: loggan (D, I, O) ritas fram som linjeteckning i varumärkets
+   cream på den platta mörkgröna botten, utan sken, som på diosodermalm.se */
+.diomark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(84vw, 1100px);
+  transform: translate(-50%, -46%);
+  stroke: rgba(239, 237, 227, .16);
+  /* viewBox-enheter: ca 1,5 px när loggan är 1100 px bred */
+  stroke-width: .85;
+}
+.diomark > * {
+  /* pathLength=1: strecket är hela formen, luckan dubbelt så lång så inget syns före ritningen */
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+  animation: dioDraw 14s var(--ease-std) infinite;
+}
+.diomark > :nth-child(2) { animation-delay: .7s; }
+.diomark > :nth-child(3) { animation-delay: 1.4s; }
+@keyframes dioDraw {
+  0%   { stroke-dashoffset: 1; opacity: 1; }
+  24%  { stroke-dashoffset: 0; opacity: 1; }
+  80%  { stroke-dashoffset: 0; opacity: 1; }
+  92%  { stroke-dashoffset: 0; opacity: 0; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+/* Klotet: O:et ur loggan som en tunn ring på varumärkets gröna, stor nog att gå utanför etiketten */
+.orb__media--dio { background: radial-gradient(circle at 50% 45%, #0a2410 0%, #000e02 75%); }
+.orb__dio {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 88%;
+  height: 88%;
+  transform: translate(-50%, -50%);
+  border: 1.5px solid rgba(239, 237, 227, .3);
+  border-radius: 50%;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hexcol__bytes { animation: none; }
+  .diomark > * { animation: none; stroke-dashoffset: 0; }
   .blueprint__box { animation: none; opacity: 1; }
 }
 
@@ -1556,6 +1598,7 @@ body[data-project="next"]      { background: #0a1424; --glow-a: rgba(120, 160, 2
 
 @media (max-width: 480px) {
   .card--featured { padding: 26px; }
+  .diomark { stroke-width: 2.2; }
   .orbit__stage { height: 240px; --orb-size: clamp(120px, 36vw, 150px); }
   .orb--left .orb__label, .orb--right .orb__label { max-width: 106px; }
   /* Långa namn i mittklotet bryts snyggt och stannar inne i sfären */

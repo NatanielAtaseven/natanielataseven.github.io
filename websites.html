@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Websites | Nataniel Ataseven</title>
-  <meta name="description" content="Websites by Nataniel Ataseven: STANEK, a luxury e-commerce site for a Swedish streetwear brand, and Peter Baho, a portfolio for a Stockholm photographer.">
+  <meta name="description" content="Websites by Nataniel Ataseven: STANEK streetwear, photographer Peter Baho, the Södertälje law firm LexSeven and DIO Södermalm, an Italian kitchen and bar.">
   <meta name="theme-color" content="#0e0d0b">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48.png">
@@ -14,7 +14,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Nataniel Ataseven">
   <meta property="og:title" content="Websites | Nataniel Ataseven">
-  <meta property="og:description" content="Websites by Nataniel Ataseven: STANEK, a luxury streetwear store, and Peter Baho, a portfolio for a Stockholm photographer.">
+  <meta property="og:description" content="Websites by Nataniel Ataseven: STANEK, Peter Baho, the law firm LexSeven and DIO Södermalm.">
   <meta property="og:url" content="https://natanielataseven.github.io/websites.html">
   <meta property="og:image" content="https://natanielataseven.github.io/assets/og-image-v2.jpg">
   <meta property="og:image:width" content="1200">
@@ -24,7 +24,7 @@
   <link rel="canonical" href="https://natanielataseven.github.io/websites.html">
   <link rel="preload" href="assets/fonts/space-grotesk-latin-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/styles.css?v=23">
+  <link rel="stylesheet" href="css/styles.css?v=24">
 </head>
 <body data-category="websites" data-project="stanek">
 
@@ -69,10 +69,18 @@
         <img class="scene__img scene__img--b" data-src="assets/images/peterbaho/dance-floor.webp" alt="">
         <img class="scene__img scene__img--c" data-src="assets/images/peterbaho/lake-sunset.webp" alt="">
       </div>
-      <div class="scene__layer" data-scene="art">
-        <img class="scene__img scene__img--a" data-src="assets/images/stanek/campaign-2.webp" alt="">
-        <img class="scene__img scene__img--b" data-src="assets/images/stanek/product-onyx-1.webp" alt="">
-        <img class="scene__img scene__img--c" data-src="assets/images/stanek/product-umber-1.webp" alt="">
+      <div class="scene__layer" data-scene="lexseven">
+        <img class="scene__img scene__img--a" data-src="assets/images/lexseven/statue.webp" alt="">
+        <img class="scene__img scene__img--b" data-src="assets/images/lexseven/archway.webp" alt="">
+        <img class="scene__img scene__img--c" data-src="assets/images/lexseven/window.webp" alt="">
+      </div>
+      <div class="scene__layer" data-scene="dio">
+        <!-- DIO:s logga i linjeteckning som ritas fram, geometrin från diosodermalm.se -->
+        <svg class="diomark" viewBox="0 0 596 213" fill="none">
+          <path pathLength="1" d="M4.5 4.5 H93.5 A102 102 0 0 1 93.5 208.5 H4.5 Z"/>
+          <path pathLength="1" d="M289.5 4.5 V208.5"/>
+          <ellipse pathLength="1" cx="487" cy="106.5" rx="104.5" ry="102"/>
+        </svg>
       </div>
       <div class="scene__layer" data-scene="next">
         <div class="blueprint">
@@ -111,10 +119,16 @@
         <span class="orb__label">Peter Baho</span>
       </a>
 
-      <a class="orb orb--far-right" href="https://stanekf.com/" target="_blank" rel="noopener" data-key="art" data-label="Art direction" data-desc="Campaign and identity for STANEK" data-action="open the live site (opens in a new tab)" data-theme="#110e0b" aria-label="Art direction: rotate into focus">
-        <span class="orb__media" aria-hidden="true"><img src="assets/images/orbs/art.jpg" alt="" width="440" height="440"></span>
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7l1.5-2.5h4L15.5 7"/></svg>
-        <span class="orb__label">Art direction</span>
+      <a class="orb orb--far-right" href="https://www.lexseven.se/" target="_blank" rel="noopener" data-key="lexseven" data-label="LexSeven" data-desc="Law firm in Södertälje" data-action="open the live site (opens in a new tab)" data-theme="#111318" aria-label="LexSeven: rotate into focus">
+        <span class="orb__media" aria-hidden="true"><img src="assets/images/orbs/lexseven.jpg" alt="" width="440" height="440"></span>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 4l9 5.5"/><path d="M4 9.5h16"/><path d="M6 12v6M10 12v6M14 12v6M18 12v6"/><path d="M3 20.5h18"/></svg>
+        <span class="orb__label">LexSeven</span>
+      </a>
+
+      <a class="orb orb--far-left" href="https://diosodermalm.se/" target="_blank" rel="noopener" data-key="dio" data-label="DIO Södermalm" data-desc="Italian kitchen and bar" data-action="open the live site (opens in a new tab)" data-theme="#000e02" aria-label="DIO Södermalm: rotate into focus">
+        <span class="orb__media orb__media--dio" aria-hidden="true"><span class="orb__dio"></span></span>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 3h9c.4 3.6-.4 6.4-2.2 7.7a4 4 0 0 1-4.6 0C7.9 9.4 7.1 6.6 7.5 3z"/><path d="M12 11.4V20"/><path d="M8.5 20.5h7"/></svg>
+        <span class="orb__label">DIO Södermalm</span>
       </a>
 
       <a class="orb orb--left" href="index.html#contact" data-key="next" data-label="Your site next" data-desc="Websites for small businesses" data-action="start a project" data-theme="#0a1424" aria-label="Your site next: rotate into focus">
@@ -131,7 +145,7 @@
     <div class="orbit__info">
       <div class="orbit__panel is-active" data-key="stanek">
         <h2 class="sr-only">STANEK · Premium streetwear</h2>
-        <p class="orbit__kicker"><span>01 / 04</span></p>
+        <p class="orbit__kicker"><span>01 / 05</span></p>
         <p class="orbit__desc">Luxury e-commerce for a Swedish streetwear brand, which adopted the design for its own site.</p>
         <div class="orbit__actions">
           <a href="https://stanekf.com/" class="btn btn--primary" target="_blank" rel="noopener">Visit stanekf.com <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
@@ -140,25 +154,34 @@
 
       <div class="orbit__panel" data-key="peterbaho" aria-hidden="true" inert>
         <h2 class="sr-only">Peter Baho · Photographer in Stockholm</h2>
-        <p class="orbit__kicker"><span>02 / 04</span></p>
+        <p class="orbit__kicker"><span>02 / 05</span></p>
         <p class="orbit__desc">An image-first portfolio for a Stockholm photographer, from weddings to editorials.</p>
         <div class="orbit__actions">
           <a href="https://peterbaho.se/" class="btn btn--primary" target="_blank" rel="noopener">Visit peterbaho.se <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
         </div>
       </div>
 
-      <div class="orbit__panel" data-key="art" aria-hidden="true" inert>
-        <h2 class="sr-only">Art direction · Campaign and identity for STANEK</h2>
-        <p class="orbit__kicker"><span>03 / 04</span></p>
-        <p class="orbit__desc">Campaign photography and identity that set the tone the code delivers.</p>
+      <div class="orbit__panel" data-key="lexseven" aria-hidden="true" inert>
+        <h2 class="sr-only">LexSeven · Law firm in Södertälje</h2>
+        <p class="orbit__kicker"><span>03 / 05</span></p>
+        <p class="orbit__desc">A calm, black-and-white site for a law firm in Södertälje, where clients find the right lawyer in a few clicks.</p>
         <div class="orbit__actions">
-          <a href="https://stanekf.com/" class="btn btn--primary" target="_blank" rel="noopener">Visit stanekf.com <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+          <a href="https://www.lexseven.se/" class="btn btn--primary" target="_blank" rel="noopener">Visit lexseven.se <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+        </div>
+      </div>
+
+      <div class="orbit__panel" data-key="dio" aria-hidden="true" inert>
+        <h2 class="sr-only">DIO Södermalm · Italian kitchen and bar</h2>
+        <p class="orbit__kicker"><span>04 / 05</span></p>
+        <p class="orbit__desc">A launch page for a new Italian kitchen and bar on Medborgarplatsen, with its own mailing list for opening day.</p>
+        <div class="orbit__actions">
+          <a href="https://diosodermalm.se/" class="btn btn--primary" target="_blank" rel="noopener">Visit diosodermalm.se <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
         </div>
       </div>
 
       <div class="orbit__panel" data-key="next" aria-hidden="true" inert>
         <h2 class="sr-only">Your site next · Websites for small businesses</h2>
-        <p class="orbit__kicker"><span>04 / 04</span></p>
+        <p class="orbit__kicker"><span>05 / 05</span></p>
         <p class="orbit__desc">I design and build websites for small businesses, so get in touch if you want yours to be next.</p>
         <div class="orbit__actions">
           <a href="index.html#contact" class="btn btn--primary">Start a project →</a>
